@@ -31,7 +31,7 @@ public class ScoreService {
 
         // Update player statistics
         playerService.updatePlayerStats(
-                (UUID) score.getPlayerId(),
+                score.getPlayerId(), // Tidak perlu cast ke UUID
                 score.getValue(),
                 score.getCoinsCollected(),
                 score.getDistance()
@@ -92,9 +92,13 @@ public class ScoreService {
     public void deleteScore(UUID scoreId) {
         Score score = scoreRepository.findById(scoreId)
                 .orElseThrow(() -> new RuntimeException("Score not found with ID: " + scoreId));
+        scoreRepository.deleteById(scoreId);
     }
 
     public void deleteScoresByPlayerId(UUID playerId) {
         List<Score> playerScores = scoreRepository.findByPlayerId(playerId);
+        for (Score score : playerScores) {
+            scoreRepository.delete(score);
+        }
     }
 }

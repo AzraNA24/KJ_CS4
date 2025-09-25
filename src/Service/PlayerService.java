@@ -68,24 +68,29 @@ public class PlayerService {
         Player existingPlayer = playerRepository.findById(playerId)
                 .orElseThrow(() -> new RuntimeException("Player not found with ID: " + playerId));
 
-        // Update only non-null fields
-        if (updatedPlayer.getUsername() != null) {
-            // Check if new username is already taken by another player
-            if (!existingPlayer.getUsername().equals(updatedPlayer.getUsername())
-                    && existsByUsername(updatedPlayer.getUsername())) {
+        // Update username jika berbeda dan tersedia
+        if (updatedPlayer.getUsername() != null &&
+                !updatedPlayer.getUsername().equals(existingPlayer.getUsername())) {
+
+            if (existsByUsername(updatedPlayer.getUsername())) {
                 throw new RuntimeException("Username already exists: " + updatedPlayer.getUsername());
             }
-            // Note: Player class doesn't have a setUsername method in the provided code
-            // We'll need to handle this differently or add the method to the Player class
+            existingPlayer.setUsername(updatedPlayer.getUsername());
         }
 
-        // Update high score if provided
+        // Update high score jika lebih tinggi
         if (updatedPlayer.getHighScore() > existingPlayer.getHighScore()) {
-            existingPlayer.updateHighScore(updatedPlayer.getHighScore());
+            existingPlayer.setHighScore(updatedPlayer.getHighScore());
         }
 
-        // Note: Player class doesn't have setters for totalCoins and totalDistance
-        // We'll need to use the existing methods to add to these values
+        // Update fields lainnya (cara sama)
+        if (updatedPlayer.getTotalCoins() > existingPlayer.getTotalCoins()) {
+            existingPlayer.setTotalCoins(updatedPlayer.getTotalCoins());
+        }
+
+        if (updatedPlayer.getTotalDistance() > existingPlayer.getTotalDistance()) {
+            existingPlayer.setTotalDistance(updatedPlayer.getTotalDistance());
+        }
 
         playerRepository.save(existingPlayer);
         return existingPlayer;
@@ -99,20 +104,13 @@ public class PlayerService {
     public void deletePlayer(UUID playerId) {
         Player player = playerRepository.findById(playerId)
                 .orElseThrow(() -> new RuntimeException("Player not found with ID: " + playerId));
-        // Note: BaseRepository doesn't have a delete method in the provided code
-        // We'll need to implement this in the repository
+        playerRepository.deleteById(playerId);
     }
 
-    /**
-     * Delete player by username
-     * @param username the username
-     * @throws RuntimeException if player not found
-     */
     public void deletePlayerByUsername(String username) {
         Player player = playerRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("Player not found with username: " + username));
-        // Note: BaseRepository doesn't have a delete method in the provided code
-        // We'll need to implement this in the repository
+        playerRepository.delete(player);
     }
 
     /**
